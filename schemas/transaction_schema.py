@@ -5,8 +5,8 @@ from typing import Optional
 
 # Atualizamos a lista para aceitar os novos tipos que criamos no Front-end
 class TransactionType(str, Enum):
-    RECEITA = "RECEITA" # Mantido por compatibilidade
-    GASTO_FIXO = "GASTO_FIXO" # Mantido por compatibilidade
+    RECEITA = "RECEITA"
+    GASTO_FIXO = "GASTO_FIXO"
     CARTAO_CREDITO = "CARTAO_CREDITO"
     DEBITO_PIX = "DEBITO_PIX"
     RECEITA_EXTRA = "RECEITA_EXTRA"
