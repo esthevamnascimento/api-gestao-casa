@@ -1,0 +1,14 @@
+# Ignorar arquivos do Python
+__pycache__/
+*.pyc
+
+# Ignorar o ambiente virtual
+venv/
+env/
+
+# Ignorar o banco de dados local
+investimentos.db
+*.sqlite3
+
+# Ignorar variáveis de ambiente (se tiver)
+.env

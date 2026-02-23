@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Casa - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { neon: '#00FF5F', darkbg: '#121212', cardbg: '#1E1E1E' } } } }
+    </script>
+</head>
+<body class="bg-darkbg text-white font-sans antialiased h-screen flex flex-col overflow-hidden">
+
+    <div id="tela-login" class="fixed inset-0 bg-darkbg z-[100] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+        <div class="bg-cardbg p-8 rounded-3xl w-full max-w-sm border border-zinc-800 shadow-[0_0_50px_rgba(0,255,95,0.1)] text-center">
+            <div class="w-16 h-16 rounded-full bg-zinc-900 border-2 border-neon flex items-center justify-center mx-auto mb-4">
+                <span class="text-neon font-bold text-2xl">E</span>
+            </div>
+            <h2 class="text-2xl font-bold mb-1">Gestão Casa</h2>
+            <p class="text-gray-400 text-sm mb-6">Acesso Restrito</p>
+
+            <form id="form-login" class="space-y-4">
+                <input type="text" id="login-user" placeholder="Usuário" class="w-full bg-black border border-zinc-700 rounded-lg p-3 text-white focus:outline-none focus:border-neon transition" required>
+                <input type="password" id="login-pass" placeholder="Senha" class="w-full bg-black border border-zinc-700 rounded-lg p-3 text-white focus:outline-none focus:border-neon transition" required>
+                <button type="submit" class="w-full bg-neon text-black font-bold text-lg rounded-xl p-3 hover:bg-green-500 transition shadow-[0_0_15px_rgba(0,255,95,0.2)]">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-content" class="h-full flex flex-col hidden">
+        <header class="flex justify-between items-center p-6 border-b border-zinc-800 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-cardbg border border-neon flex items-center justify-center">
+                    <span class="text-neon font-bold">E</span>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400">Bem-vindo(a)</p>
+                    <p class="font-bold">Esthevam & Amanda</p>
+                </div>
+            </div>
+            <button id="btn-sair" class="text-xs text-gray-500 hover:text-red-500 transition">Sair</button>
+        </header>
+
+        <main class="flex-1 p-6 overflow-y-auto pb-20">
+            <div class="bg-cardbg rounded-2xl p-6 mb-6 shadow-lg shadow-black/50">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-sm text-gray-400">Objetivo: Construção da Casa</h2>
+                    <span class="text-xs bg-neon/20 text-neon px-2 py-1 rounded">50% Concluído</span>
+                </div>
+                <h1 class="text-3xl font-bold mb-1" id="saldo-atual">R$ 0,00</h1>
+                <p class="text-xs text-gray-500" id="texto-meta">Meta: R$ 0,00</p>
+                <div class="w-full bg-zinc-800 rounded-full h-2.5 mt-4"><div class="bg-neon h-2.5 rounded-full" style="width: 0%"></div></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button id="btn-nova-transacao" class="bg-cardbg border border-zinc-800 p-4 rounded-xl flex flex-col items-center justify-center hover:border-neon transition">
+                    <svg class="w-8 h-8 text-neon mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    <span class="text-sm font-medium">Lançamento</span>
+                </button>
+                <button id="btn-aporte" class="bg-cardbg border border-zinc-800 p-4 rounded-xl flex flex-col items-center justify-center hover:border-neon transition">
+                    <svg class="w-8 h-8 text-neon mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="text-sm font-medium">Novo Aporte</span>
+                </button>
+                <button id="btn-dashboard" class="bg-cardbg border border-zinc-800 p-4 rounded-xl flex flex-col items-center justify-center hover:border-neon transition">
+                    <svg class="w-8 h-8 text-neon mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span class="text-sm font-medium">Visão Mensal</span>
+                </button>
+                <button id="btn-analise-anual" class="bg-cardbg border border-zinc-800 p-4 rounded-xl flex flex-col items-center justify-center hover:border-neon transition">
+                    <svg class="w-8 h-8 text-neon mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    <span class="text-sm font-medium">Análise Anual</span>
+                </button>
+                <button id="btn-plano-fixo" class="bg-cardbg border border-zinc-800 p-4 rounded-xl flex flex-col items-center justify-center hover:border-neon transition">
+                    <svg class="w-8 h-8 text-neon mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <span class="text-sm font-medium">Rendas e Despesas</span>
+                </button>
+                <button id="btn-historico" class="bg-cardbg border border-zinc-800 p-4 rounded-xl flex flex-col items-center justify-center hover:border-neon transition">
+                    <svg class="w-8 h-8 text-neon mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                    <span class="text-sm font-medium">Extrato Variável</span>
+                </button>
+                <button id="btn-analista-ia" class="bg-cardbg border border-zinc-800 p-4 rounded-xl flex flex-col items-center justify-center hover:border-neon transition">
+                    <svg class="w-8 h-8 text-neon mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                    <span class="text-sm font-medium">Analista IA</span>
+                </button>
+                <button id="btn-configuracoes" class="bg-cardbg border border-zinc-800 p-4 rounded-xl flex flex-col items-center justify-center hover:border-neon transition">
+                    <svg class="w-8 h-8 text-neon mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span class="text-sm font-medium">Configurações</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-transacao" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col justify-end sm:justify-center transition-all duration-300">
+        <div class="bg-cardbg w-full sm:max-w-md sm:mx-auto rounded-t-3xl sm:rounded-3xl p-6 border-t sm:border border-zinc-800">
+            <div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold">Lançamento Variável</h2><button id="btn-fechar-modal" class="text-gray-400 hover:text-neon text-3xl leading-none">&times;</button></div>
+            <form id="form-transacao" class="space-y-4">
+                <input type="text" id="desc" placeholder="Descrição" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white focus:border-neon transition" required>
+                <div class="grid grid-cols-2 gap-4"><input type="number" step="0.01" id="valor" placeholder="R$" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white focus:border-neon transition" required><input type="date" id="data" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white focus:border-neon transition" required></div>
+                <select id="tipo" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white focus:border-neon transition" required><option value="CARTAO_CREDITO">Cartão de Crédito (UV)</option><option value="DEBITO_PIX">Débito / PIX / Dinheiro</option><option value="RECEITA_EXTRA">Renda Extra</option></select>
+                <select id="categoria" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white focus:border-neon transition" required><option value="Mercado/Padaria">Mercado / Padaria</option><option value="Lazer/Ifood">Lazer / iFood</option><option value="Transporte">Transporte</option><option value="Outros">Outros</option></select>
+                <button type="submit" class="w-full bg-neon text-black font-bold text-lg rounded-xl p-4 hover:bg-green-500 transition">Salvar Lançamento</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-planofixo" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col justify-end sm:justify-center transition-all duration-300">
+        <div class="bg-cardbg w-full sm:max-w-md sm:mx-auto rounded-t-3xl sm:rounded-3xl p-6 border-t sm:border border-zinc-800 h-[95vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4 shrink-0">
+                <h2 class="text-xl font-bold text-white">Rendas e Despesas</h2>
+                <div class="flex items-center gap-3">
+                    <button id="btn-virar-mes" class="bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold py-1.5 px-3 rounded-lg shadow-[0_0_10px_rgba(168,85,247,0.4)] transition">
+                        Reset Mensal
+                    </button>
+                    <button id="btn-fechar-planofixo" class="text-gray-400 hover:text-neon text-3xl leading-none">&times;</button>
+                </div>
+            </div>
+            
+            <form id="form-planofixo" class="space-y-3 mb-4 shrink-0 bg-zinc-900 p-4 rounded-xl border border-zinc-800">
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="text" id="pf-desc" placeholder="Ex: Internet Vivo" class="col-span-2 w-full bg-black border border-zinc-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-neon" required>
+                    <input type="number" step="0.01" id="pf-valor" placeholder="R$" class="w-full bg-black border border-zinc-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-neon" required>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <select id="pf-tipo" class="w-full bg-black border border-zinc-700 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-neon" required>
+                        <option value="GASTO_FIXO">Despesa</option>
+                        <option value="RECEITA_FIXA">Renda</option>
+                    </select>
+                    <select id="pf-categoria" class="w-full bg-black border border-zinc-700 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-neon" required>
+                        <option value="Contas Básicas">Contas Básicas</option>
+                        <option value="Moradia">Moradia</option>
+                        <option value="Salário">Salário</option>
+                        <option value="Assinaturas">Assinaturas</option>
+                    </select>
+                    <input type="date" id="pf-data" class="w-full bg-black border border-zinc-700 rounded-lg p-2 text-[10px] text-gray-400 focus:outline-none focus:border-neon" required>
+                </div>
+                <button type="submit" class="w-full bg-zinc-800 text-white font-bold text-sm rounded-lg p-3 hover:text-neon transition">Adicionar Conta</button>
+            </form>
+            <div class="overflow-y-auto pr-2 space-y-4 flex-1 pb-4" id="lista-planofixo"></div>
+        </div>
+    </div>
+
+    <div id="modal-dashboard" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col justify-end sm:justify-center transition-all duration-300">
+        <div class="bg-cardbg w-full sm:max-w-md sm:mx-auto rounded-t-3xl sm:rounded-3xl p-6 border-t sm:border border-zinc-800">
+            <div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold">Visão do Mês</h2><button id="btn-fechar-dashboard" class="text-gray-400 hover:text-neon text-3xl leading-none">&times;</button></div>
+            <div class="relative w-full h-56 mb-6"><canvas id="grafico-despesas"></canvas></div>
+            <div id="texto-resumo" class="text-sm text-gray-300 space-y-3 bg-zinc-900/50 p-4 rounded-xl border border-zinc-800"></div>
+        </div>
+    </div>
+
+    <div id="modal-historico" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col justify-end sm:justify-center transition-all duration-300">
+        <div class="bg-cardbg w-full sm:max-w-md sm:mx-auto rounded-t-3xl sm:rounded-3xl p-6 border-t sm:border border-zinc-800 h-[85vh] flex flex-col">
+            <div class="flex justify-between items-center mb-6 shrink-0"><h2 class="text-xl font-bold">Extrato Variável</h2><button id="btn-fechar-historico" class="text-gray-400 hover:text-neon text-3xl leading-none">&times;</button></div>
+            <div id="conteudo-historico" class="overflow-y-auto pr-2 space-y-6 flex-1 pb-6"></div>
+        </div>
+    </div>
+
+    <div id="modal-configuracoes" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col justify-end sm:justify-center transition-all duration-300">
+        <div class="bg-cardbg w-full sm:max-w-md sm:mx-auto rounded-t-3xl sm:rounded-3xl p-6 border-t sm:border border-zinc-800">
+            <div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold">Ajustes da Conta</h2><button id="btn-fechar-config" class="text-gray-400 hover:text-neon text-3xl leading-none">&times;</button></div>
+            <form id="form-config" class="space-y-4">
+                <input type="number" step="0.01" id="config-meta" placeholder="Meta da Casa (R$)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white focus:border-neon transition" required>
+                <input type="number" step="0.01" id="config-saldo" placeholder="Correção de Saldo Real (R$)" class="w-full bg-zinc-900 border border-purple-500 rounded-lg p-3 text-white" required>
+                <input type="number" step="0.01" id="config-taxa" placeholder="Rendimento Mensal (%)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-white focus:border-neon transition" required>
+                <button type="submit" class="w-full bg-zinc-800 text-white font-bold text-lg rounded-xl p-4 mt-2 hover:bg-zinc-700">Atualizar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-analise-anual" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col justify-end sm:justify-center transition-all duration-300">
+        <div class="bg-cardbg w-full sm:max-w-md sm:mx-auto rounded-t-3xl sm:rounded-3xl p-6 border-t sm:border border-zinc-800 h-[80vh] flex flex-col">
+            <div class="flex justify-between items-center mb-6 shrink-0"><h2 class="text-xl font-bold" id="titulo-ano">Análise Anual</h2><button id="btn-fechar-anual" class="text-gray-400 hover:text-neon text-3xl leading-none">&times;</button></div>
+            <div class="relative w-full flex-1 mb-6"><canvas id="grafico-anual"></canvas></div>
+        </div>
+    </div>
+
+    <script>
+        const formatadorBR = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+        const telaLogin = document.getElementById('tela-login');
+        const appContent = document.getElementById('app-content');
+
+        // ==========================================
+        //  SISTEMA DE LOGIN E SEGURANÇA BÁSICA
+        // ==========================================
+        function liberarSistema() {
+            telaLogin.classList.add('opacity-0');
+            setTimeout(() => {
+                telaLogin.classList.add('hidden');
+                appContent.classList.remove('hidden');
+                document.body.classList.remove('overflow-hidden');
+                carregarDashboard(); // Inicia as requisições à API
+            }, 500);
+        }
+
+        // Checa se já logou antes
+        if (localStorage.getItem('gestao_casa_logado') === 'true') {
+            liberarSistema();
+        }
+
+        // Ação de Login
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+
+            if (user === 'admin' && pass === '2611') {
+                localStorage.setItem('gestao_casa_logado', 'true');
+                liberarSistema();
+            } else {
+                alert('🚫 Usuário ou senha incorretos!');
+                document.getElementById('login-pass').value = '';
+            }
+        });
+
+        // Ação de Sair (Logout)
+        document.getElementById('btn-sair').addEventListener('click', () => {
+            localStorage.removeItem('gestao_casa_logado');
+            location.reload(); // Recarrega a página para voltar pra tela de login
+        });
+
+        // ==========================================
+        //  RESTANTE DO CÓDIGO DO SISTEMA
+        // ==========================================
+        async function carregarDashboard() {
+            try {
+                const resposta = await fetch('http://localhost:8000/goals/active');
+                if (resposta.ok) {
+                    const dados = await resposta.json();
+                    document.getElementById('saldo-atual').innerText = formatadorBR.format(dados.saldo_atual);
+                    document.getElementById('texto-meta').innerText = `Meta: ${formatadorBR.format(dados.meta_alvo)}`;
+                    const barra = document.querySelector('.bg-neon.h-2\\.5.rounded-full');
+                    if(barra) barra.style.width = `${dados.porcentagem}%`;
+                    const txt = document.querySelector('.bg-neon\\/20.text-neon');
+                    if(txt) txt.innerText = `${dados.porcentagem}% Concluído`;
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        document.getElementById('btn-aporte').addEventListener('click', async () => {
+            const val = prompt("💰 NOVO APORTE:\n\nDigite o valor que você está enviando para a Caixinha hoje:");
+            if (!val) return; 
+            const aporte = parseFloat(val.replace(',', '.'));
+            if (isNaN(aporte) || aporte <= 0) return alert("Valor inválido.");
+            try {
+                const resGet = await fetch('http://localhost:8000/goals/active');
+                const dadosAtuais = await resGet.json();
+                const novoSaldo = dadosAtuais.saldo_atual + aporte;
+                const resPut = await fetch('http://localhost:8000/goals/active', { 
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({target_amount: dadosAtuais.meta_alvo, current_amount: novoSaldo, conservative_yield_rate: dadosAtuais.taxa_rendimento})
+                });
+                if (resPut.ok) { alert(`🎉 SUCESSO!\nAporte salvo.`); carregarDashboard(); }
+            } catch (error) {}
+        });
+
+        ['transacao', 'dashboard', 'planofixo', 'historico', 'configuracoes'].forEach(id => {
+            const btn = document.getElementById(`btn-${id.replace('planofixo','plano-fixo').replace('transacao','nova-transacao')}`);
+            const modal = document.getElementById(`modal-${id}`);
+            const btnClose = document.getElementById(`btn-fechar-${id.replace('transacao','modal').replace('configuracoes','config')}`);
+            if(btn) { btn.addEventListener('click', () => modal.classList.remove('hidden')); btnClose.addEventListener('click', () => modal.classList.add('hidden')); }
+        });
+
+        document.getElementById('btn-virar-mes').addEventListener('click', async () => {
+            if(confirm("⚠️ TEM CERTEZA QUE DESEJA INICIAR UM NOVO MÊS?\n\nIsso irá desmarcar todas as contas que foram pagas e avançará automaticamente as datas de vencimento para o próximo mês.")) {
+                try {
+                    const res = await fetch('http://localhost:8000/fixed-plans/reset-month', { method: 'POST' });
+                    if(res.ok) { alert("✅ Mês virado com sucesso! Suas contas estão limpas para o novo ciclo."); carregarPlanoFixo(); }
+                } catch(e) { alert("Erro ao virar o mês."); }
+            }
+        });
+
+        const listaPlanoFixo = document.getElementById('lista-planofixo');
+        window.atualizarDataPF = async function(id, novaData) { await fetch(`http://localhost:8000/fixed-plans/${id}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ due_date: novaData }) }); };
+        window.togglePago = async function(id, status) {
+            let dadosUpdate = { is_paid: status };
+            if (status === true) {
+                const hoje = new Date(); const ano = hoje.getFullYear(); const mes = String(hoje.getMonth() + 1).padStart(2, '0'); const dia = String(hoje.getDate()).padStart(2, '0');
+                dadosUpdate.payment_date = `${ano}-${mes}-${dia}`;
+            }
+            await fetch(`http://localhost:8000/fixed-plans/${id}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(dadosUpdate) });
+            carregarPlanoFixo(); 
+        };
+        window.atualizarValorPF = async function(id, valorAntigo) {
+            const novoValorTexto = prompt("Qual o novo valor desta conta? (Use ponto. Ex: 150.50)", valorAntigo); if (!novoValorTexto) return; 
+            const novoValor = parseFloat(novoValorTexto.replace(',', '.')); if (isNaN(novoValor) || novoValor < 0) return alert("Valor inválido.");
+            await fetch(`http://localhost:8000/fixed-plans/${id}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ amount: novoValor }) });
+            carregarPlanoFixo(); carregarDashboard(); 
+        };
+        window.deletarPF = async (id) => { if(confirm("Apagar esta conta?")) { await fetch(`http://localhost:8000/fixed-plans/${id}`, {method:'DELETE'}); carregarPlanoFixo(); } };
+
+        async function carregarPlanoFixo() {
+            listaPlanoFixo.innerHTML = '<p class="text-center text-gray-500 text-sm">Carregando...</p>';
+            try {
+                const resposta = await fetch('http://localhost:8000/fixed-plans/');
+                if (resposta.ok) {
+                    const planos = await resposta.json(); let html = '';
+                    const rendas = planos.filter(p => p.type === 'RECEITA_FIXA'); const gastos = planos.filter(p => p.type === 'GASTO_FIXO');
+                    if(rendas.length > 0) {
+                        html += `<h4 class="text-neon text-xs font-bold uppercase mb-2">Rendas Fixas</h4><div class="space-y-2 mb-6">`;
+                        html += rendas.map(p => { return `<div class="bg-zinc-900 p-3 rounded-lg border border-zinc-800 transition"><div class="flex justify-between items-start mb-2"><div><p class="text-sm text-white">${p.description}</p></div><div class="flex items-center gap-2"><span class="text-neon font-bold">${formatadorBR.format(p.amount)}</span><button onclick="atualizarValorPF(${p.id}, ${p.amount})" class="text-gray-400 hover:text-white"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button></div></div><div class="flex justify-between items-center pt-2 border-t border-zinc-800"><input type="date" value="${p.due_date||''}" onchange="atualizarDataPF(${p.id}, this.value)" class="bg-transparent text-[11px] text-gray-400 focus:outline-none"><button onclick="deletarPF(${p.id})" class="text-gray-600 hover:text-red-500 text-xl leading-none">&times;</button></div></div>`; }).join('');
+                        html += `</div>`;
+                    }
+                    if(gastos.length > 0) {
+                        html += `<h4 class="text-red-400 text-xs font-bold uppercase mb-2 border-t border-zinc-800 pt-4">Despesas Mensais</h4><div class="space-y-2">`;
+                        html += gastos.map(p => {
+                            let textoDataPagamento = ""; if (p.is_paid && p.payment_date) { const partes = p.payment_date.split('-'); if(partes.length === 3) textoDataPagamento = `<span class="text-[9px] text-green-500/70 mt-1 block text-right font-medium">Pago em ${partes[2]}/${partes[1]}</span>`; }
+                            const badge = p.is_paid ? `<div><button onclick="togglePago(${p.id}, false)" class="w-full bg-green-500/20 text-green-400 border border-green-500/50 text-[10px] px-2 py-1 rounded font-bold uppercase shadow-[0_0_10px_rgba(0,255,0,0.2)]">Pago</button>${textoDataPagamento}</div>` : `<button onclick="togglePago(${p.id}, true)" class="bg-zinc-800 text-gray-400 border border-zinc-700 text-[10px] px-2 py-1 rounded font-bold uppercase">Pendente</button>`;
+                            return `<div class="bg-zinc-900 p-3 rounded-lg border ${p.is_paid?'border-green-500/30':'border-zinc-800'} transition"><div class="flex justify-between items-start mb-2"><div><p class="text-sm text-white">${p.description}</p></div><div class="flex items-center gap-2"><span class="text-red-400 font-bold">${formatadorBR.format(p.amount)}</span><button onclick="atualizarValorPF(${p.id}, ${p.amount})" class="text-gray-400 hover:text-white"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button></div></div><div class="flex justify-between items-center pt-2 border-t border-zinc-800"><input type="date" value="${p.due_date||''}" onchange="atualizarDataPF(${p.id}, this.value)" class="bg-transparent text-[11px] text-gray-400 focus:outline-none"><div class="flex items-center gap-3">${badge}<button onclick="deletarPF(${p.id})" class="text-gray-600 hover:text-red-500 text-xl leading-none">&times;</button></div></div></div>`;
+                        }).join('');
+                        html += `</div>`;
+                    }
+                    listaPlanoFixo.innerHTML = html || '<p class="text-center text-gray-500 text-sm">Nada cadastrado.</p>';
+                }
+            } catch(e) {}
+        }
+        document.getElementById('btn-plano-fixo').addEventListener('click', carregarPlanoFixo);
+        document.getElementById('form-planofixo').addEventListener('submit', async (e) => { e.preventDefault(); await fetch('http://localhost:8000/fixed-plans/', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({description: document.getElementById('pf-desc').value, amount: parseFloat(document.getElementById('pf-valor').value), type: document.getElementById('pf-tipo').value, category: document.getElementById('pf-categoria').value, due_date: document.getElementById('pf-data').value})}); e.target.reset(); carregarPlanoFixo(); });
+
+        document.getElementById('form-transacao').addEventListener('submit', async (e) => { e.preventDefault(); const dados = {description: document.getElementById('desc').value, amount: parseFloat(document.getElementById('valor').value), date: document.getElementById('data').value, type: document.getElementById('tipo').value, category: document.getElementById('categoria').value, installments: 1}; try { const res = await fetch('http://localhost:8000/transactions/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) }); if(res.ok) { e.target.reset(); document.getElementById('modal-transacao').classList.add('hidden'); carregarDashboard(); } } catch (err) {} });
+        let graficoMensal = null; document.getElementById('btn-dashboard').addEventListener('click', async () => { try { const res = await fetch('http://localhost:8000/transactions/summary/current-month'); if (res.ok) { const { resumo } = await res.json(); document.getElementById('texto-resumo').innerHTML = `<div class="flex justify-between text-white"><span>Ganhos:</span> <span>${formatadorBR.format(resumo.total_ganhos)}</span></div><div class="flex justify-between text-red-400"><span>Fixos:</span> <span>${formatadorBR.format(resumo.gastos_fixos)}</span></div><div class="flex justify-between text-purple-400"><span>Variável/UV:</span> <span>${formatadorBR.format(resumo.fatura_cartao)}</span></div><div class="h-px bg-zinc-700 w-full my-2"></div><div class="flex justify-between font-bold text-lg text-neon"><span>Sobra/Aporte:</span> <span>${formatadorBR.format(resumo.aporte_disponivel)}</span></div>`; if (graficoMensal) graficoMensal.destroy(); graficoMensal = new Chart(document.getElementById('grafico-despesas').getContext('2d'), { type: 'doughnut', data: { labels: ['Fixos', 'Variável/UV', 'Sobra'], datasets: [{ data: [resumo.gastos_fixos, resumo.fatura_cartao, resumo.aporte_disponivel > 0 ? resumo.aporte_disponivel : 0], backgroundColor: ['#ef4444', '#a855f7', '#00FF5F'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '75%' } }); } } catch(e) {} });
+        document.getElementById('btn-historico').addEventListener('click', async () => { const div = document.getElementById('conteudo-historico'); try { const res = await fetch('http://localhost:8000/transactions/history'); if (res.ok) { const t = await res.json(); div.innerHTML = t.map(x => `<div class="flex justify-between bg-zinc-900 p-3 rounded-lg border border-zinc-800 mb-2"><div><p class="text-sm text-white">${x.description}</p><p class="text-[10px] text-gray-500">${x.date}</p></div><span class="font-bold ${x.type==='RECEITA_EXTRA'?'text-neon':x.type==='CARTAO_CREDITO'?'text-purple-400':'text-red-400'}">${formatadorBR.format(x.amount)}</span></div>`).join(''); } } catch(e) {} });
+        document.getElementById('btn-configuracoes').addEventListener('click', async () => { const res = await fetch('http://localhost:8000/goals/active'); if (res.ok) { const d = await res.json(); document.getElementById('config-meta').value = d.meta_alvo; document.getElementById('config-saldo').value = d.saldo_atual; document.getElementById('config-taxa').value = (d.taxa_rendimento * 100).toFixed(2); } });
+        document.getElementById('form-config').addEventListener('submit', async (e) => { e.preventDefault(); await fetch('http://localhost:8000/goals/active', { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({target_amount: parseFloat(document.getElementById('config-meta').value), current_amount: parseFloat(document.getElementById('config-saldo').value), conservative_yield_rate: parseFloat(document.getElementById('config-taxa').value) / 100}) }); document.getElementById('modal-configuracoes').classList.add('hidden'); carregarDashboard(); });
+        document.getElementById('btn-analista-ia').addEventListener('click', async () => { const val = prompt("Simular aporte hoje (Ex: 1500.50):"); if(!val) return; const aporte = parseFloat(val.replace(',', '.')); const btn = document.getElementById('btn-analista-ia'); const orig = btn.innerHTML; btn.innerHTML = `<span class="text-sm text-neon font-medium">Analisando...</span>`; btn.disabled = true; try { const res = await fetch(`http://localhost:8000/ai-analyst/advice/simulate?aporte=${aporte}`); const d = await res.json(); if (res.ok) alert(`⏳ R$ 100 mil em: ${d.tempo_formatado}\n\n🤖 IA:\n${d.conselho_ia}`); } finally { btn.innerHTML = orig; btn.disabled = false; } });
+        const modalAnual = document.getElementById('modal-analise-anual'); let chartAnual = null; document.getElementById('btn-analise-anual').addEventListener('click', async () => { modalAnual.classList.remove('hidden'); try { const resposta = await fetch('http://localhost:8000/transactions/summary/annual'); if (resposta.ok) { const dadosJson = await resposta.json(); document.getElementById('titulo-ano').innerText = `Análise Anual ${dadosJson.ano}`; const dadosMensais = dadosJson.dados; if (chartAnual) chartAnual.destroy(); chartAnual = new Chart(document.getElementById('grafico-anual').getContext('2d'), { type: 'bar', data: { labels: dadosMensais.map(d => d.mes), datasets: [{ label: 'Ganhos', data: dadosMensais.map(d => d.ganhos), backgroundColor: '#e5e7eb', borderRadius: 4 }, { label: 'Gastos', data: dadosMensais.map(d => d.gastos), backgroundColor: '#ef4444', borderRadius: 4 }, { label: 'Aporte (Sobra)', data: dadosMensais.map(d => d.aporte), backgroundColor: '#00FF5F', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1E1E1E', titleColor: '#00FF5F', callbacks: { label: function(context) { return (context.dataset.label || '') + ': ' + formatadorBR.format(context.parsed.y); } } } }, scales: { y: { grid: { color: '#3f3f46' }, ticks: { color: '#a1a1aa', callback: function(value) { if (value >= 1000) return 'R$ ' + (value / 1000) + 'k'; return 'R$ ' + value; } } }, x: { grid: { display: false }, ticks: { color: '#a1a1aa' } } } } }); } } catch (error) {} }); document.getElementById('btn-fechar-anual').addEventListener('click', () => modalAnual.classList.add('hidden'));
+    </script>
+</body>
+</html>
